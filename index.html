@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Age Calculator</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #0b1220;
+      --panel: rgba(20, 31, 50, .88);
+      --panel-soft: #1b2940;
+      --text: #f4f7fb;
+      --muted: #a8b5c8;
+      --accent: #7c9cff;
+      --accent2: #9b8cff;
+      --line: rgba(255,255,255,.10);
+    }
+    body {
+      margin: 0; min-height: 100vh; padding: 28px 16px;
+      display: grid; place-items: center;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(91,119,255,.22), transparent 38%),
+        radial-gradient(ellipse at 90% 90%, rgba(155,115,255,.18), transparent 35%),
+        var(--bg);
+    }
+    .wrap { width: min(100%, 760px); }
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 26px; padding: clamp(22px, 5vw, 42px);
+      box-shadow: 0 24px 80px rgba(0,0,0,.32);
+      backdrop-filter: blur(14px);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #c3ceff; background: rgba(124,156,255,.12);
+      border: 1px solid rgba(124,156,255,.22);
+      border-radius: 999px; padding: 7px 12px; font-size: 12px;
+      letter-spacing: .09em; text-transform: uppercase; font-weight: 700;
+    }
+    h1 { margin: 18px 0 8px; font-size: clamp(32px, 7vw, 48px); letter-spacing: -.04em; }
+    .sub { color: var(--muted); margin: 0 0 30px; line-height: 1.6; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { display: block; color: var(--muted); font-size: 13px; margin: 0 0 9px; }
+    input {
+      width: 100%; border: 1px solid var(--line); border-radius: 13px;
+      background: var(--panel-soft); color: var(--text); padding: 15px 14px;
+      font: inherit; outline: none; color-scheme: dark;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,156,255,.14); }
+    button {
+      width: 100%; margin-top: 18px; border: 0; border-radius: 13px;
+      padding: 15px 18px; color: #101827; font: inherit; font-weight: 800;
+      background: linear-gradient(110deg, #91aaff, #b7a2ff);
+      cursor: pointer; transition: transform .15s, filter .15s;
+    }
+    button:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    .error { min-height: 22px; margin: 12px 2px 0; color: #ff9eaa; font-size: 13px; }
+    .result { display: none; margin-top: 25px; }
+    .result.show { display: block; animation: appear .35s ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .result-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    h2 { font-size: 17px; margin: 0; }
+    .date-note { color: var(--muted); font-size: 12px; text-align: right; }
+    .age-main {
+      border: 1px solid rgba(124,156,255,.24);
+      background: linear-gradient(130deg, rgba(124,156,255,.15), rgba(155,140,255,.09));
+      border-radius: 18px; padding: 20px; margin-bottom: 12px;
+    }
+    .age-main .small { color: #c3ceff; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
+    .age-line { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 9px 20px; align-items: baseline; }
+    .age-part { font-size: clamp(25px, 6vw, 36px); font-weight: 800; letter-spacing: -.04em; }
+    .age-part span { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat { background: var(--panel-soft); border: 1px solid var(--line); border-radius: 15px; padding: 16px; min-width: 0; }
+    .stat .value { font-size: clamp(20px, 4vw, 27px); font-weight: 800; overflow-wrap: anywhere; }
+    .stat .label { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    footer { text-align: center; color: #8290a5; font-size: 12px; margin: 18px 0 0; }
+    @media (max-width: 540px) {
+      .fields { grid-template-columns: 1fr; gap: 12px; }
+      .card { border-radius: 21px; }
+      .grid { gap: 8px; }
+      .stat { padding: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="eyebrow">✦ Your time, calculated</div>
+      <h1>Age Calculator</h1>
+      <p class="sub">Enter your date of birth to see your age in years, months, days, hours and more.</p>
+
+      <div class="fields">
+        <div>
+          <label for="birthDate">Date of birth</label>
+          <input id="birthDate" type="date">
+        </div>
+        <div>
+          <label for="todayDate">Calculate age up to</label>
+          <input id="todayDate" type="date">
+        </div>
+      </div>
+      <button id="calculateBtn" type="button">Calculate my age</button>
+      <div class="error" id="error" role="alert"></div>
+
+      <section class="result" id="result" aria-live="polite">
+        <div class="result-head">
+          <h2>Your age</h2>
+          <div class="date-note" id="dateNote"></div>
+        </div>
+        <div class="age-main">
+          <div class="small">Exact age</div>
+          <div class="age-line" id="exactAge"></div>
+        </div>
+        <div class="grid">
+          <div class="stat"><div class="value" id="totalMonths">—</div><div class="label">Total months (approx.)</div></div>
+          <div class="stat"><div class="value" id="totalDays">—</div><div class="label">Total days</div></div>
+          <div class="stat"><div class="value" id="totalHours">—</div><div class="label">Total hours</div></div>
+          <div class="stat"><div class="value" id="totalMinutes">—</div><div class="label">Total minutes</div></div>
+          <div class="stat" style="grid-column: 1 / -1"><div class="value" id="totalSeconds">—</div><div class="label">Total seconds (to the start of the selected day)</div></div>
+        </div>
+      </section>
+    </section>
+    <footer>Age is calculated using calendar dates. Total time units use whole days.</footer>
+  </main>
+
+  <script>
+    const birthInput = document.getElementById('birthDate');
+    const todayInput = document.getElementById('todayDate');
+    const result = document.getElementById('result');
+    const error = document.getElementById('error');
+
+    function localDateString(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDate(value) {
+      const [y, m, d] = value.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function daysInMonth(year, monthIndex) {
+      return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    }
+
+    function calculateAge(birth, end) {
+      let years = end.getUTCFullYear() - birth.getUTCFullYear();
+      let months = end.getUTCMonth() - birth.getUTCMonth();
+      let days = end.getUTCDate() - birth.getUTCDate();
+
+      if (days < 0) {
+        months--;
+        const previousMonth = (end.getUTCMonth() - 1 + 12) % 12;
+        const previousYear = end.getUTCFullYear() - (end.getUTCMonth() === 0 ? 1 : 0);
+        days += daysInMonth(previousYear, previousMonth);
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      const totalDays = Math.round((end - birth) / 86400000);
+      return { years, months, days, totalDays };
+    }
+
+    function formatNumber(number) {
+      return new Intl.NumberFormat().format(number);
+    }
+
+    function showAge() {
+      error.textContent = '';
+      result.classList.remove('show');
+
+      if (!birthInput.value) {
+        error.textContent = 'Please enter your date of birth.';
+        return;
+      }
+      if (!todayInput.value) {
+        error.textContent = 'Please choose the date to calculate your age up to.';
+        return;
+      }
+
+      const birth = parseDate(birthInput.value);
+      const end = parseDate(todayInput.value);
+
+      if (Number.isNaN(birth.getTime()) || Number.isNaN(end.getTime())) {
+        error.textContent = 'Please enter valid dates.';
+        return;
+      }
+      if (birth > end) {
+        error.textContent = 'Date of birth cannot be after the selected date.';
+        return;
+      }
+
+      const age = calculateAge(birth, end);
+      const totalHours = age.totalDays * 24;
+      const totalMinutes = totalHours * 60;
+      const totalSeconds = totalMinutes * 60;
+
+      document.getElementById('exactAge').innerHTML = `
+        <div class="age-part">${age.years} <span>years</span></div>
+        <div class="age-part">${age.months} <span>months</span></div>
+        <div class="age-part">${age.days} <span>days</span></div>
+      `;
+      document.getElementById('totalMonths').textContent = formatNumber(age.years * 12 + age.months);
+      document.getElementById('totalDays').textContent = formatNumber(age.totalDays);
+      document.getElementById('totalHours').textContent = formatNumber(totalHours);
+      document.getElementById('totalMinutes').textContent = formatNumber(totalMinutes);
+      document.getElementById('totalSeconds').textContent = formatNumber(totalSeconds);
+      document.getElementById('dateNote').textContent =
+        `${birthInput.value} → ${todayInput.value}`;
+      result.classList.add('show');
+    }
+
+    const today = new Date();
+    todayInput.value = localDateString(today);
+    birthInput.max = todayInput.value;
+    todayInput.max = todayInput.value;
+    document.getElementById('calculateBtn').addEventListener('click', showAge);
+    birthInput.addEventListener('keydown', e => { if (e.key === 'Enter') showAge(); });
+    todayInput.addEventListener('keydown', e => { if (e.key === 'Enter') showAge(); });
+  </script>
+</body>
+</html>
